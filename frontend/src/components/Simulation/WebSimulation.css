@@ -1,0 +1,135 @@
+.web-client {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: #ffffff;
+  color: #1a1a1a;
+  border-radius: 8px; /* Slightly rounded corners for the "window" */
+  overflow: hidden;
+}
+
+.web-topbar {
+  display: flex;
+  background: #1e1e24;
+  padding: 8px 12px 0 12px;
+  align-items: flex-end;
+}
+
+.web-traffic-lights {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+  margin-right: 16px;
+}
+
+.tl {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.tl-red { background: #ff5f56; }
+.tl-yellow { background: #ffbd2e; }
+.tl-green { background: #27c93f; }
+
+.web-tabs {
+  display: flex;
+  flex: 1;
+}
+
+.web-tab {
+  background: #35363a;
+  color: #fff;
+  padding: 8px 16px;
+  border-radius: 8px 8px 0 0;
+  font-size: 0.85rem;
+  max-width: 200px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border-right: 1px solid #1e1e24;
+}
+
+.web-tab.active {
+  background: #ffffff;
+  color: #202124;
+}
+
+.web-address-bar-container {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px;
+  background: #ffffff;
+  border-bottom: 1px solid #dadce0;
+}
+
+.web-nav-btns {
+  display: flex;
+  gap: 8px;
+}
+
+.web-nav-btn {
+  background: none;
+  border: none;
+  color: #5f6368;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  transition: background 0.2s;
+}
+
+.web-nav-btn:hover {
+  background: #f1f3f4;
+}
+
+.web-address-bar {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #f1f3f4;
+  padding: 6px 14px;
+  border-radius: 99px;
+  font-family: inherit;
+  font-size: 0.9rem;
+  color: #202124;
+}
+
+.web-ssl-icon {
+  display: flex;
+  align-items: center;
+}
+
+.web-url {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.web-content {
+  flex: 1;
+  background: #ffffff;
+  position: relative;
+}
+
+.phishing-iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+
+.web-placeholder {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
