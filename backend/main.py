@@ -10,6 +10,10 @@ from models import User, Simulation, SimulationResult
 from services.profiler import calculate_risk, update_user_profile
 from seed_data import seed_simulations
 
+# --- NEW EXTENSION FEATURE IMPORTS ---
+from services.deepfake_detector import analyze_video_for_deepfake
+from services.call_simulation import evaluate_user_response
+
 app = FastAPI(title="LogicLoop AI API")
 
 # Configure CORS for Frontend React app
@@ -46,6 +50,14 @@ class SimResultPayload(BaseModel):
     action: str
     caught: bool
     response_time: float
+
+# --- NEW DATA SCHEMAS FOR EXTRA FEATURES ---
+class DeepfakeAnalysisRequest(BaseModel):
+    video_path: str
+
+class CallEvaluationRequest(BaseModel):
+    user_text: str
+    scam_type: str
 
 @app.get("/")
 async def root():
@@ -104,7 +116,6 @@ async def get_profile(name: str, session: Session = Depends(get_session)):
 @app.get("/api/simulations")
 async def get_simulations(session: Session = Depends(get_session)):
     sims = session.exec(select(Simulation)).all()
-    # Return everything for the frontend to render the dashboard
     return sims
 
 @app.post("/api/simulations/{sim_id}/result")
@@ -154,5 +165,51 @@ async def submit_simulation_result(
         "badges": user.badges
     }
 
+# --- 4. BRAND NEW PRODUCTION FEATURE ENDPOINTS ---
+
+@app.post("/api/v1/detect-deepfake")
+async def detect_deepfake(payload: DeepfakeAnalysisRequest):
+    """
+    Exposes the deepfake video analytics pipeline permanently to your system dashboards.
+    """
+    result = analyze_video_for_deepfake(payload.video_path)
+    if "error" in result:
+        raise HTTPException(status_code=400, detail=result["error"])
+    return result
+
+@app.post("/api/v1/evaluate-call-response")
+async def evaluate_call_response(payload: CallEvaluationRequest):
+    """
+    Exposes the simulated AI phone call analytical scoring model permanently.
+    """
+    result = evaluate_user_response(payload.user_text, payload.scam_type)
+    return result
+
 if __name__ == "__main__":
     uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)
+
+# Add this schema near your other BaseModel requests
+class CallGenerationRequest(BaseModel):
+    scam_script: str
+    file_name: str
+
+# Keep your existing deepfake and evaluation routes...
+
+@app.post("/api/v1/generate-call-audio")
+async def generate_call_audio(payload: CallGenerationRequest):
+    """
+    Dynamically converts a written text scam script into a permanent MP3 audio file.
+    """
+    try:
+        # Import the function inside the endpoint to ensure clean execution
+        from services.call_simulation import generate_audio_call_file
+        
+        saved_path = generate_audio_call_file(payload.scam_script, payload.file_name)
+        return {
+            "status": "Success",
+            "message": "Audio call file generated permanently.",
+            "saved_at_path": saved_path
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+ 
