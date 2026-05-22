@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhishShield AI - Behavioral Assessment</title>
+    <style>
+        :root {
+            --bg-color: #0d1117;
+            --card-bg: #161b22;
+            --accent-blue: #58a6ff;
+            --text-main: #c9d1d9;
+            --border-color: #30363d;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .container {
+            width: 100%;
+            max-width: 700px;
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+        }
+        h2, h3 { color: var(--accent-blue); margin-top: 0; }
+        .option-btn {
+            display: block;
+            width: 100%;
+            background-color: #21262d;
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 14px;
+            margin: 10px 0;
+            text-align: left;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.2s;
+        }
+        .option-btn:hover { background-color: #30363d; border-color: var(--accent-blue); }
+        .progress { font-size: 14px; color: #8b949e; margin-bottom: 20px; }
+        
+        #dashboard { display: none; }
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .card {
+            background-color: #21262d;
+            border: 1px solid var(--border-color);
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid var(--accent-blue);
+        }
+        .card-val { font-size: 24px; font-weight: bold; color: #fff; margin-top: 5px; }
+        .full-width { grid-column: span 2; }
+        .summary-box {
+            background-color: rgba(88, 166, 255, 0.1);
+            border: 1px dashed var(--accent-blue);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="quiz-box">
+        <div class="progress" id="q-progress">Scenario Context 1 of 7</div>
+        <h3 id="q-text">Connecting to PhishShield Python API Server Module...</h3>
+        <div id="options-container"></div>
+    </div>
+
+    <div id="dashboard">
+        <h2>🛡️ PhishShield AI Behavioral Dashboard</h2>
+        <p>Live analysis parsed successfully via Flask backend pipeline loops.</p>
+        
+        <div class="grid">
+            <div class="card">
+                <div>Cyber Vulnerability % ⭐</div>
+                <div class="card-val" id="v-val">--</div>
+            </div>
+            <div class="card">
+                <div>Cyber Immunity Index ⭐</div>
+                <div class="card-val" id="i-val">--</div>
+            </div>
+            <div class="card">
+                <div>Emotional Stability Score ⭐</div>
+                <div class="card-val" id="e-val">--</div>
+            </div>
+            <div class="card">
+                <div>Verification Habit Score ⭐</div>
+                <div class="card-val" id="vh-val">--</div>
+            </div>
+            <div class="card full-width">
+                <div>Attachment Trust Risk ⭐</div>
+                <div class="card-val" id="atr-val">--</div>
+            </div>
+        </div>
+
+        <div class="summary-box">
+            <strong>📋 AI Behavioral Summary:</strong>
+            <p id="summary-text">Processing report data...</p>
+        </div>
+        <div class="summary-box" style="background-color: #1f242c; border-color: #444;">
+            <strong>💡 Personalized AI Recommendation:</strong>
+            <p id="rec-text">Formulating guidance vectors...</p>
+        </div>
+    </div>
+</div>
+
+<script>
+let currentDifficulty = "EASY";
+let consecutiveWrong = 0;
+const totalQuestions = 7;
+let currentQNum = 1;
+
+let userResponses = [];
+let usedQuestionTexts = [];
+let activeQuestion = null;
+
+async function loadQuestion() {
+    if (currentQNum > totalQuestions) {
+        generateDashboard();
+        return;
+    }
+    
+    document.getElementById('q-progress').innerText = `Scenario Context ${currentQNum} of ${totalQuestions}`;
+    
+    try {
+        const response = await fetch('http://localhost:5000/api/get-question', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ difficulty: currentDifficulty, used_questions: usedQuestionTexts })
+        });
+        activeQuestion = await response.json();
+        
+        usedQuestionTexts.push(activeQuestion.text);
+        document.getElementById('q-text').innerText = activeQuestion.text;
+        
+        const container = document.getElementById('options-container');
+        container.innerHTML = "";
+        
+        activeQuestion.options.forEach(opt => {
+            const letter = opt.charAt(0); // Grabs A, B, C, or D
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerText = opt;
+            btn.onclick = () => submitAnswer(letter);
+            container.appendChild(btn);
+        });
+    } catch (err) {
+        document.getElementById('q-text').innerText = "❌ Connection Failed! Please ensure app.py is running on port 5000.";
+    }
+}
+
+function submitAnswer(selectedLetter) {
+    let isCorrect = (selectedLetter === activeQuestion.correct);
+    userResponses.push({ category: activeQuestion.category, is_correct: isCorrect });
+    
+    if (isCorrect) {
+        consecutiveWrong = 0;
+        if (currentDifficulty === "EASY") currentDifficulty = "MEDIUM";
+        else if (currentDifficulty === "MEDIUM") currentDifficulty = "HARD";
+    } else {
+        consecutiveWrong++;
+        if (consecutiveWrong >= 2) {
+            if (currentDifficulty === "HARD") currentDifficulty = "MEDIUM";
+            else if (currentDifficulty === "MEDIUM") currentDifficulty = "EASY";
+            consecutiveWrong = 0;
+        }
+    }
+    
+    currentQNum++;
+    loadQuestion();
+}
+
+async function generateDashboard() {
+    document.getElementById('quiz-box').style.display = 'none';
+    document.getElementById('dashboard').style.display = 'block';
+    
+    const response = await fetch('http://localhost:5000/api/calculate-report', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ responses: userResponses })
+    });
+    const report = await response.json();
+    
+    document.getElementById('v-val').innerText = report.vulnerability;
+    document.getElementById('i-val').innerText = report.immunity;
+    document.getElementById('e-val').innerText = report.stability;
+    document.getElementById('vh-val').innerText = report.verification;
+    document.getElementById('atr-val').innerText = report.attachment;
+    document.getElementById('summary-text').innerText = report.summary;
+    document.getElementById('rec-text').innerText = report.recommendation;
+}
+
+loadQuestion();
+</script>
+</body>
+</html>
